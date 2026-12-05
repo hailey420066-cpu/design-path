@@ -1,0 +1,32 @@
+{
+  "rewrites": [
+    {
+      "source": "/community",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/designers",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/classes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/offline",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/jobs",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mypath",
+      "destination": "/index.html"
+    }
+  ]
+}
