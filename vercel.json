@@ -27,6 +27,10 @@
     {
       "source": "/mypath",
       "destination": "/index.html"
+    },
+    {
+      "source": "/messages",
+      "destination": "/index.html"
     }
   ]
 }
