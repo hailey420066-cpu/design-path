@@ -156,7 +156,8 @@ function saveMy(){try{localStorage.setItem(MY_KEY,JSON.stringify(myData));return
 function myRefresh(){if(page==='mypath')renderMyPage()}
 function saveWork(i,el){const w=works[i];if(!w)return;const key=w.user?'local:'+w.id:'work:'+i;const has=myData.saved.includes(key);myData.saved=has?myData.saved.filter(k=>k!==key):[key,...myData.saved];saveMy();if(el)el.textContent=has?'♡ 저장':'♥ 저장됨';myRefresh()}
 function followDesigner(i,el){const has=myData.following.includes(i);myData.following=has?myData.following.filter(n=>n!==i):[i,...myData.following];saveMy();if(el)el.textContent=has?'팔로우 ＋':'팔로잉 ✓';myRefresh()}
-function recordRequest(n,t,p){const note=document.getElementById('requestNote')?.value.trim()||'';myData.requests.unshift({id:Date.now(),n,t,p,note,date:new Date().toLocaleDateString('ko-KR'),status:'신청 기록'});saveMy();closeModal();myRefresh();toast('신청 내역에 저장되었습니다. 결제는 진행되지 않습니다.')}
+function dpRequestComplete(n,t,p){show('신청 완료','신청 내역에 저장되었습니다. 실제 결제 및 전문가 전송은 연결되지 않습니다.','<section class="dp-request-result"><div class="dp-request-check">✓</div><h2>성공적으로 신청이 완료되었습니다.</h2><p>'+esc(t)+' · '+esc(n)+'</p><p>'+esc(p)+'</p><div class="actions"><a class="btn" href="/mypath?tab=feedback">신청 내역 보기</a><button class="btn outline" onclick="closeModal()">이전 페이지</button></div></section>')}
+function recordRequest(n,t,p){const note=document.getElementById('requestNote')?.value.trim()||'';myData.requests.unshift({id:Date.now(),n,t,p,note,date:new Date().toLocaleDateString('ko-KR'),status:'신청 기록'});if(!saveMy()){myData.requests.shift();return}try{sessionStorage.setItem('dp.lastRequest',JSON.stringify({n,t,p}))}catch(e){}myRefresh();dpRequestComplete(n,t,p)}
 function recordMessage(){const n=document.getElementById('messageTo').value.trim(),body=document.getElementById('messageBody').value.trim();if(!n||!body)return toast('받는 사람과 내용을 입력해주세요.');myData.messages.unshift({n,body,date:new Date().toLocaleDateString('ko-KR')});saveMy();closeModal();myRefresh();toast('메시지 초안이 저장되었습니다. 실제 전송은 연결되지 않았습니다.')}
 function editMyProfile(){show('프로필 편집','나의 디자인 활동 정보를 수정하세요.',`<label>닉네임<input id="myName" maxlength="30" value="${esc(myData.name)}"></label><label>전문 분야<select id="myField">${['제품디자인','UX/UI','시각디자인','VFX','공간디자인','브랜딩','기타'].map(f=>'<option '+(f===myData.field?'selected':'')+'>'+f+'</option>').join('')}</select></label><label>소개<textarea id="myBio" maxlength="300">${esc(myData.bio)}</textarea></label><button class="btn" onclick="updateMyProfile()">저장하기</button>`)}
 function updateMyProfile(){myData.name=document.getElementById('myName').value.trim()||'디자이너';myData.field=document.getElementById('myField').value;myData.bio=document.getElementById('myBio').value.trim();saveMy();closeModal();myRefresh()}
@@ -668,6 +669,8 @@ if(window.dpApplyJob){window.dpJobApplication(window.dpApplyJob.j,window.dpApply
 </style><script id="dp-home-accessibility-js">
 (()=>{const root=document.querySelector('main.home-wide'),center=root?.querySelector('.home-center');if(!root||!center)return;center.id='dp-home-content';center.tabIndex=-1;const skip=document.createElement('a');skip.className='dp-skip-home';skip.href='#dp-home-content';skip.textContent='본문 바로가기';document.body.prepend(skip);skip.addEventListener('click',e=>{e.preventDefault();center.focus({preventScroll:true});center.scrollIntoView({block:'start'})});const current=root.querySelector('.home-left a[href="/"]');if(current)current.setAttribute('aria-current','page')})();
 </script><style id="dp-full-page-forms">
+html[data-theme=light] .class-feature h2,html[data-theme=light] .class-feature h2 *{color:var(--ink)!important}
+.dp-request-result{display:grid;justify-items:center;gap:14px;padding:50px 24px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:center}.dp-request-result h2{margin:0;font-size:27px}.dp-request-result p{margin:0}.dp-request-check{display:grid;place-items:center;font-size:40px;background:var(--lime);color:#171b12;width:74px;height:74px;border-radius:50%;margin-bottom:8px}.dp-request-result .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 body.dp-screen-open{overflow:auto!important}
 body.dp-screen-open .shared-layout > main{display:none!important}
 body.dp-screen-open main.home-wide{grid-template-columns:minmax(140px,180px) minmax(0,1fr)!important}
@@ -686,6 +689,7 @@ body.dp-screen-open #modal.dp-screen[open]{position:relative!important;inset:aut
 try{
  if(q.has('requestName'))requestUI(q.get('requestName'),v,q.get('requestPrice')||'');
  else if(q.has('lesson'))myLearningDetail(Number(q.get('lesson')));
+ else if(v==='신청 완료'){let req;try{req=JSON.parse(sessionStorage.getItem('dp.lastRequest')||'null')}catch(e){}if(req)dpRequestComplete(req.n,req.t,req.p);else show('신청 내역','최근 신청 내역을 확인하세요.','<a class="btn" href="/mypath?tab=feedback">신청 내역 보기</a>')}
  else if(v==='새 커뮤니티 게시물')compose();
  else if(v==='통합 검색')searchUI();
  else if(v==='알림')show('알림','새로운 알림이 없습니다.');
