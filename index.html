@@ -201,7 +201,7 @@ function hotMove(step){
  hotNextAt=Date.now()+6000;
  const oldTrack=hot.querySelector('.hot-track'),oldCards=oldTrack?Array.from(oldTrack.querySelectorAll('.hot-card')):[];
  if(!oldTrack||oldCards.length!==3||hotMotion.matches||!Element.prototype.animate||hotList().length<2){hotIndex+=step;renderHot();return}
- const from=oldCards.map(el=>({left:el.offsetLeft,top:el.offsetTop,width:el.offsetWidth,height:el.offsetHeight,scale:el.classList.contains('is-center')?1:.9,brightness:el.classList.contains('is-center')?1:.75}));
+ const from=oldCards.map(el=>({left:el.offsetLeft,top:el.offsetTop,width:el.offsetWidth,height:el.offsetHeight,scale:getComputedStyle(el).transform==='none'?'scale(1)':getComputedStyle(el).transform,brightness:getComputedStyle(el).filter==='none'?'brightness(1)':getComputedStyle(el).filter}));
  // Measure relative to the old grid, rather than the scaled visual bounds.
  const oldOrigin=from[0].left,oldTop=from[0].top;
  const exitIndex=step>0?0:2;
@@ -210,21 +210,21 @@ function hotMove(step){
  hotIndex+=step;renderHot();
  const newTrack=hot.querySelector('.hot-track'),cards=Array.from(newTrack.querySelectorAll('.hot-card'));
  newTrack.style.position='relative';
- const to=cards.map(el=>({left:el.offsetLeft,top:el.offsetTop,width:el.offsetWidth,scale:el.classList.contains('is-center')?1:.9,brightness:el.classList.contains('is-center')?1:.75}));
+ const to=cards.map(el=>({left:el.offsetLeft,top:el.offsetTop,width:el.offsetWidth,scale:getComputedStyle(el).transform==='none'?'scale(1)':getComputedStyle(el).transform,brightness:getComputedStyle(el).filter==='none'?'brightness(1)':getComputedStyle(el).filter}));
  const pitch=to[1].left-to[0].left;
  if(!pitch)return;
  const timing={duration:1050,easing:'cubic-bezier(.45,0,.2,1)'};
  cards.forEach((el,j)=>{
    const prev=from[j+step];
    const dx=prev?prev.left-oldOrigin+to[0].left-to[j].left:step*pitch;
-   const scale=prev?prev.scale:.9,brightness=prev?prev.brightness:.75;
-   el.animate([{transform:'translateX('+dx+'px) scale('+scale+')',filter:'brightness('+brightness+')',opacity:prev?1:0},{transform:'translateX(0px) scale('+to[j].scale+')',filter:'brightness('+to[j].brightness+')',opacity:1}],timing);
+   const scale=prev?prev.scale:to[j].scale,brightness=prev?prev.brightness:to[j].brightness;
+   el.animate([{transform:'translateX('+dx+'px) '+scale,filter:brightness,opacity:prev?1:0},{transform:'translateX(0px) '+to[j].scale,filter:to[j].brightness,opacity:1}],timing);
  });
  const ex=from[exitIndex];
  Object.assign(ghost.style,{position:'absolute',left:(ex.left-oldOrigin+to[0].left)+'px',top:(ex.top-oldTop+to[0].top)+'px',width:ex.width+'px',height:ex.height+'px',margin:'0',zIndex:'1'});
  newTrack.appendChild(ghost);
  newTrack.style.overflow='hidden';
- const animation=ghost.animate([{transform:'translateX(0px) scale('+ex.scale+')',opacity:1},{transform:'translateX('+(-step*pitch)+'px) scale(.9)',opacity:0}],timing);
+ const animation=ghost.animate([{transform:'translateX(0px) '+ex.scale,opacity:1},{transform:'translateX('+(-step*pitch)+'px) '+ex.scale,opacity:0}],timing);
  animation.onfinish=()=>{ghost.remove();newTrack.style.overflow='';};
 }
 const hotTimer=setInterval(()=>{
