@@ -226,7 +226,8 @@ followingRail.innerHTML='<div class="dp-follow-tabs" role="group" aria-label="�
 followingRail.append(followList);const followerList=document.createElement('div');followerList.id='dp-followers-list';followerList.hidden=true;followerList.innerHTML='<p class="home-follow-empty">팔로워 데이터는 아직 연결되지 않았습니다.</p>';followingRail.append(followerList);
 const allFollow=document.createElement('a');allFollow.className='more dp-follow-all';allFollow.href='/mypath?tab=following';allFollow.textContent='전체 보기 ↗';followList.append(allFollow);
 followingRail.querySelectorAll('[data-dp-follow]').forEach(button=>button.onclick=()=>{const following=button.dataset.dpFollow==='following';followingRail.querySelectorAll('[data-dp-follow]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));followList.hidden=!following;followerList.hidden=following});
-center.append(hot,community,spotlightClass,growth,jobsSection);
+const dpIntro=document.createElement('section');dpIntro.className='dp-intro';dpIntro.setAttribute('aria-labelledby','dp-intro-title');dpIntro.innerHTML='<div class="dp-intro-main"><h1 id="dp-intro-title">디자인의 다음을<br><span>발견하다.</span></h1></div><div class="dp-intro-details"><p>새로운 작업을 만나고,<br>서로의 디자인을 성장시키는 곳.</p><div class="dp-intro-actions"><a class="dp-intro-primary" href="/portfolio">작업물 탐색 <span aria-hidden="true">↗</span></a><a class="dp-intro-secondary" href="/coach">내 프로젝트 시작 <span aria-hidden="true">↗</span></a></div></div>';
+center.append(dpIntro,hot,community,spotlightClass,growth,jobsSection);
 main.replaceChildren(left,center,right);
 }
 if(page==='community'&&params.has('post')){const id=params.get('post'),i=posts.findIndex(p=>postKey(p)===id);if(i>=0)renderPostDetail(i);else toast('게시글을 찾을 수 없습니다. 이 브라우저에 저장된 글인지 확인해주세요.');}
@@ -736,4 +737,19 @@ if(window.dpApplyJob){window.dpJobApplication(window.dpApplyJob.j,window.dpApply
 .home-wide .dp-discovery-actions .btn.outline:hover{background:var(--panel2)!important;color:var(--ink)!important}
 .home-wide .dp-discovery-actions .btn:not(.outline){background:#dafa43!important;color:#161b12!important}
 @media(max-width:760px){.home-wide .dp-discovery-head{margin-bottom:14px!important}}
-</style><style id="dp-home-portfolio-first">.home-wide .home-center>.dp-home-hot:first-child{padding-top:0!important;margin-top:0!important}.home-wide .home-center>.dp-home-hot:first-child .hot-head{margin-top:0!important;margin-bottom:18px}</style><style id="dp-hot-continuous-motion">.home-wide .dp-home-hot .hot-track{position:relative;overflow:hidden}.home-wide .dp-home-hot .hot-card[data-hot-work]{z-index:1;will-change:translate,scale}.home-wide .dp-home-hot .hot-card.is-center[data-hot-work]{z-index:2}.home-wide .dp-home-hot .dp-hot-exit{pointer-events:none!important;transition:none!important;opacity:.8}.home-wide .dp-home-hot .hot-card img{pointer-events:none}</style></body></html>
+</style><style id="dp-home-portfolio-first">.home-wide .home-center>.dp-home-hot:first-child{padding-top:0!important;margin-top:0!important}.home-wide .home-center>.dp-home-hot:first-child .hot-head{margin-top:0!important;margin-bottom:18px}</style><style id="dp-hot-continuous-motion">.home-wide .dp-home-hot .hot-track{position:relative;overflow:hidden}.home-wide .dp-home-hot .hot-card[data-hot-work]{z-index:1;will-change:translate,scale}.home-wide .dp-home-hot .hot-card.is-center[data-hot-work]{z-index:2}.home-wide .dp-home-hot .dp-hot-exit{pointer-events:none!important;transition:none!important;opacity:.8}.home-wide .dp-home-hot .hot-card img{pointer-events:none}</style><style id="dp-open-editorial-intro">
+.home-wide .home-center>.dp-intro{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:24px;align-items:end;margin:0!important;padding:9px 0 0!important;background:transparent!important;border:0!important;border-radius:0!important;min-width:0}
+.dp-intro-main h1{font-size:clamp(34px,4vw,52px);font-weight:850;line-height:1.06;letter-spacing:-.065em;margin:0;color:var(--ink);word-break:keep-all}
+.dp-intro-main h1 span{color:var(--accent,var(--lime))}
+.dp-intro-details{padding:0 0 2px;min-width:0}
+.dp-intro-details p{font-size:15px;font-weight:500;line-height:1.65;color:var(--muted);margin:0 0 16px;word-break:keep-all}
+.dp-intro-actions{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+.dp-intro-actions a{display:inline-flex;align-items:center;gap:7px;min-height:37px;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap;color:var(--ink)}
+.dp-intro-actions .dp-intro-primary{border-bottom:2px solid var(--accent,var(--lime));color:var(--ink);padding:6px 0}
+.dp-intro-actions .dp-intro-primary span{color:var(--accent,var(--lime))}
+.dp-intro-actions .dp-intro-secondary{color:var(--muted);padding:6px 0}
+.dp-intro-actions a:hover{color:var(--accent,var(--lime))}
+.home-wide .home-center>.dp-intro+.dp-home-hot{padding-top:21px!important;border-top:1px solid var(--line)!important;margin-top:-10px!important}
+@media(max-width:1050px) and (min-width:761px){.dp-intro-main h1{font-size:clamp(30px,4vw,43px)}.dp-intro-details p{font-size:14px}.dp-intro-actions{gap:8px}}
+@media(max-width:760px){.home-wide .home-center>.dp-intro{grid-template-columns:1fr;gap:9px;padding-top:3px!important}.dp-intro-main h1{font-size:37px;line-height:1.05}.dp-intro-details p{font-size:14px;margin-bottom:7px}.dp-intro-details p br{display:none}.home-wide .home-center>.dp-intro+.dp-home-hot{padding-top:16px!important;margin-top:-5px!important}}
+</style></body></html>
