@@ -222,9 +222,14 @@ const dpFeatureCard=(i,cls)=>{const w=works[i];return '<a class="dp-discovery-ca
 dpDiscovery.innerHTML='<header class="dp-discovery-head"><div><h1>디자인의 다음을 발견하다<span>.</span></h1><p>새로운 작업을 만나고, 서로의 디자인을 성장시키는 곳.</p></div><div class="dp-discovery-actions"><a class="btn" href="/portfolio">작업물 탐색 ↗</a><a class="btn outline" href="/coach">내 프로젝트 시작</a></div></header><div class="dp-discovery-gallery">'+dpFeatureCard(2,'dp-discovery-main')+'<div class="dp-discovery-stack">'+dpFeatureCard(1,'')+dpFeatureCard(3,'')+'</div></div>';
 hot.classList.add('dp-home-hot');
 const dpSocial=document.createElement('div');dpSocial.className='dp-home-social';
-right.className='dp-home-network';dpSocial.append(community,right);
-center.append(dpDiscovery,hot,dpSocial,spotlightClass,growth,jobsSection);
-main.replaceChildren(left,center);
+experts.remove();right.className='home-right dp-follow-only';right.setAttribute('aria-label','팔로우 목록');
+const followList=document.createElement('div');followList.id='dp-following-list';while(followingRail.firstChild)followList.append(followingRail.firstChild);const followHeading=followList.querySelector('.heading');if(followHeading)followHeading.remove();
+followingRail.innerHTML='<div class="dp-follow-tabs" role="group" aria-label="팔로우 목록 보기"><button type="button" data-dp-follow="following" aria-pressed="true">팔로잉 <small>'+followingIds.length+'</small></button><button type="button" data-dp-follow="followers" aria-pressed="false">팔로워</button></div>';
+followingRail.append(followList);const followerList=document.createElement('div');followerList.id='dp-followers-list';followerList.hidden=true;followerList.innerHTML='<p class="home-follow-empty">팔로워 데이터는 아직 연결되지 않았습니다.</p>';followingRail.append(followerList);
+const allFollow=document.createElement('a');allFollow.className='more dp-follow-all';allFollow.href='/mypath?tab=following';allFollow.textContent='전체 보기 ↗';followList.append(allFollow);
+followingRail.querySelectorAll('[data-dp-follow]').forEach(button=>button.onclick=()=>{const following=button.dataset.dpFollow==='following';followingRail.querySelectorAll('[data-dp-follow]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));followList.hidden=!following;followerList.hidden=following});
+center.append(dpDiscovery,hot,community,spotlightClass,growth,jobsSection);
+main.replaceChildren(left,center,right);
 }
 if(page==='community'&&params.has('post')){const id=params.get('post'),i=posts.findIndex(p=>postKey(p)===id);if(i>=0)renderPostDetail(i);else toast('게시글을 찾을 수 없습니다. 이 브라우저에 저장된 글인지 확인해주세요.');}
 if(page==='messages'){
@@ -709,4 +714,20 @@ if(window.dpApplyJob){window.dpJobApplication(window.dpApplyJob.j,window.dpApply
 .home-wide .dp-home-hot .hot-card.is-center:after{content:"";display:block;width:30px;height:3px;background:var(--accent,var(--lime));border-radius:3px;margin-top:9px}
 .home-wide .dp-home-hot .hot-card:not(.is-center) b{font-size:14px!important}
 @media(max-width:760px){.home-wide .dp-home-hot .hot-track{grid-template-columns:minmax(0,.78fr) minmax(0,1.4fr) minmax(0,.78fr)!important;gap:6px}.home-wide .dp-home-hot .hot-card b,.home-wide .dp-home-hot .hot-card.is-center b{font-size:12px!important}.home-wide .dp-home-hot .hot-card small{font-size:10px!important}.home-wide .dp-home-hot .hot-card:not(.is-center) img{aspect-ratio:1/1}.home-wide .dp-home-hot .hot-card.is-center img{aspect-ratio:1/1}.home-wide .dp-home-hot .hot-card.is-center:after{margin-top:5px}}
-</style><style id="dp-hot-autoplay">.home-wide .dp-home-hot .hot-track{overflow:hidden;padding:2px 1px 10px;isolation:isolate}.home-wide .dp-home-hot .hot-card.is-center{z-index:2}.home-wide .dp-home-hot .hot-controls button[data-hot-auto]{font-size:15px;line-height:1}.home-wide .dp-home-hot .hot-card img{pointer-events:none}</style></body></html>
+</style><style id="dp-hot-autoplay">.home-wide .dp-home-hot .hot-track{overflow:hidden;padding:2px 1px 10px;isolation:isolate}.home-wide .dp-home-hot .hot-card.is-center{z-index:2}.home-wide .dp-home-hot .hot-controls button[data-hot-auto]{font-size:15px;line-height:1}.home-wide .dp-home-hot .hot-card img{pointer-events:none}</style><style id="dp-follow-right-rail">
+.home-wide.wrap{grid-template-columns:180px minmax(0,1fr) 228px!important;gap:23px!important}
+.home-wide .dp-follow-only{padding:0 0 0 17px!important;border-left:1px solid var(--line)!important;min-width:0;align-self:start;position:sticky;top:76px;max-height:calc(100dvh - 88px);overflow-y:auto}
+.home-wide .dp-follow-only .home-following-rail{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.dp-follow-tabs{display:flex;gap:13px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.dp-follow-tabs button{border:0;background:none;min-height:34px;padding:4px 0;font-size:16px;font-weight:700;cursor:pointer;color:var(--muted);white-space:nowrap}
+.dp-follow-tabs button[aria-pressed=true]{color:var(--ink);border-bottom:2px solid var(--accent,var(--lime))}
+.dp-follow-tabs button small{font-size:12px;color:var(--muted);font-weight:500}
+.dp-follow-only [hidden]{display:none!important}
+.dp-follow-all{margin-top:10px;display:inline-flex}
+.dp-follow-only .home-follow-empty{font-size:13px;color:var(--muted);line-height:1.6}
+.home-wide .home-center>#community{display:block!important;min-width:0;margin:0!important;border:0;padding:0;background:transparent}
+.home-wide .home-center>#community .heading{gap:8px;flex-wrap:wrap;align-items:center}
+.home-wide .home-center>#community .post{padding:14px 2px}
+@media(max-width:1250px) and (min-width:901px){.home-wide.wrap{grid-template-columns:145px minmax(0,1fr) 193px!important;gap:17px!important}.home-wide .dp-follow-only{padding-left:12px!important}.dp-discovery-head h1{font-size:clamp(28px,3.3vw,44px)}.dp-discovery-gallery{height:280px}}
+@media(max-width:900px){.home-wide.wrap{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}.home-wide .dp-follow-only{position:static;max-height:none;border-left:0!important;border-top:1px solid var(--line)!important;padding:16px 0 0!important}.dp-follow-only .home-following-rail{max-width:none}}
+</style></body></html>
